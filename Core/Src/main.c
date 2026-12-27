@@ -65,6 +65,11 @@ int __io_putchar(int ch)
   return 1;
 }
 
+void HAL_RTC_AlarmAEventCallback(RTC_HandleTypeDef* hrtc)
+{
+  printf("alarm fired\n");
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -104,6 +109,19 @@ int main(void)
     .Hours = 9,
   };
   HAL_RTC_SetTime(&hrtc, &start_time, RTC_FORMAT_BIN);
+
+  RTC_AlarmTypeDef alarm = {
+    .AlarmTime =
+      {
+        .Hours   = 9,
+        .Minutes = 0,
+        .Seconds = 10,
+      },
+    .AlarmSubSecondMask = RTC_ALARMSUBSECONDMASK_ALL,
+    .AlarmMask          = RTC_ALARMMASK_DATEWEEKDAY,
+    .Alarm              = RTC_ALARM_A,
+  };
+  HAL_RTC_SetAlarm_IT(&hrtc, &alarm, RTC_FORMAT_BIN);
 
   /* USER CODE END 2 */
 
