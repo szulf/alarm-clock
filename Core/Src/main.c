@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "rtc.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
@@ -65,9 +66,20 @@ int __io_putchar(int ch)
   return 1;
 }
 
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
+{
+  if (htim == &htim16)
+  {
+    HAL_TIM_Base_Stop_IT(htim);
+    HAL_TIM_PWM_Stop(htim, TIM_CHANNEL_1);
+  }
+}
+
 void HAL_RTC_AlarmAEventCallback(RTC_HandleTypeDef* hrtc)
 {
   printf("alarm fired\n");
+  HAL_TIM_Base_Start_IT(&htim16);
+  HAL_TIM_PWM_Start(&htim16, TIM_CHANNEL_1);
 }
 
 /* USER CODE END 0 */
@@ -103,6 +115,7 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   MX_RTC_Init();
+  MX_TIM16_Init();
   /* USER CODE BEGIN 2 */
 
   RTC_TimeTypeDef start_time = {
@@ -134,7 +147,7 @@ int main(void)
     HAL_RTC_GetTime(&hrtc, &time, RTC_FORMAT_BIN);
     HAL_RTC_GetDate(&hrtc, &date, RTC_FORMAT_BIN);
     printf("time: %02d:%02d:%02d\n", time.Hours, time.Minutes, time.Seconds);
-    HAL_Delay(200);
+    HAL_Delay(1000);
 
     /* USER CODE END WHILE */
 
